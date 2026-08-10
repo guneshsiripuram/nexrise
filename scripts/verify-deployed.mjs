@@ -64,6 +64,17 @@ if (adminEmail && adminPass) {
   try {
     await page.waitForFunction(() => document.body.textContent.includes('Total Candidates'), { timeout: 25000 })
     report('deployed admin login + dashboard loads (migration live?)', true)
+    // Stat cards render before the fetch resolves (initial value 0), so wait for the
+    // data to actually arrive before reading the counts.
+    await page.waitForFunction(
+      () => {
+        const ps = [...document.querySelectorAll('p')]
+        const el = ps.find((p) => p.textContent.trim() === 'Total Candidates')
+        const v = el && el.previousElementSibling ? el.previousElementSibling.textContent.trim() : '0'
+        return v !== '0'
+      },
+      { timeout: 15000 },
+    ).catch(() => {})
     const stats = await page.evaluate(() => {
       const ps = [...document.querySelectorAll('p')]
       const pick = (lbl) => {

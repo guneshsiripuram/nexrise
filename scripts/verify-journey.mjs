@@ -11,6 +11,7 @@ for (const line of fs.readFileSync(path.join(root, '.env'), 'utf8').split(/\r?\n
   if (m && !m[1].startsWith('#')) env[m[1]] = m[2].replace(/^["']|["']$/g, '')
 }
 
+const BASE_URL = (process.env.JOURNEY_BASE_URL || 'http://localhost:5173').replace(/\/$/, '')
 const adminEmail = process.env.VERIFY_ADMIN_EMAIL
 const adminPassword = process.env.VERIFY_ADMIN_PASSWORD
 const results = []
@@ -66,7 +67,7 @@ const waitText = (text, timeout = 15000) =>
 
 try {
   // ---- STEP 1: REGISTER ----
-  await page.goto('http://localhost:5173/#/journey', { waitUntil: 'networkidle2', timeout: 25000 })
+  await page.goto(`${BASE_URL}/#/journey`, { waitUntil: 'networkidle2', timeout: 25000 })
   await page.waitForSelector('#j-name', { timeout: 15000 })
   report('journey page renders (register step)', true)
 
@@ -153,7 +154,7 @@ try {
   }
 
   // ---- ADMIN DASHBOARD JOURNEY TAB ----
-  await page.goto('http://localhost:5173/admin', { waitUntil: 'networkidle2', timeout: 20000 })
+  await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle2', timeout: 20000 })
   await page.waitForSelector('#admin-email', { timeout: 15000 })
   await page.type('#admin-email', adminEmail)
   await page.type('#admin-pass', adminPassword)
