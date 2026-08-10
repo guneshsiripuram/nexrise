@@ -125,22 +125,24 @@ export default function CandidateEmployerServices() {
 
             <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {list.map((s) => (
-                <li
-                  key={s.label}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-mist/60 p-3 transition-colors hover:border-slate-200"
-                >
-                  <span
-                    className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${s.color}`}
+                <li key={s.label}>
+                  <a
+                    href={isCandidate ? '#/journey' : '#contact'}
+                    className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-mist/60 p-3 transition-all hover:border-slate-200 hover:bg-white hover:shadow-md"
                   >
-                    <s.icon className="h-4.5 w-4.5" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm font-medium text-navy">{s.label}</span>
+                    <span
+                      className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${s.color}`}
+                    >
+                      <s.icon className="h-4.5 w-4.5" aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-medium text-navy">{s.label}</span>
+                  </a>
                 </li>
               ))}
             </ul>
 
             <a
-              href={isCandidate ? '#candidate-register' : '#contact'}
+              href={isCandidate ? '#/journey' : '#contact'}
               className={`mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${
                 isCandidate
                   ? 'bg-gradient-to-r from-deepblue to-green shadow-green/25 hover:shadow-green/35'

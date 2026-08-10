@@ -70,7 +70,7 @@ export default function Hero() {
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <a
-                href="#membership"
+                href="#/journey"
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-deepblue via-purple to-purple px-8 py-4 font-display text-sm font-semibold uppercase tracking-wider text-white shadow-lg shadow-purple/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-purple/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple focus-visible:ring-offset-2"
               >
                 Join the NexRise Universe

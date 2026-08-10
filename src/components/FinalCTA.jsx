@@ -52,7 +52,7 @@ export default function FinalCTA() {
 
         <ScrollReveal delay={200}>
           <a
-            href="#membership"
+            href="#/journey"
             className="group mt-12 inline-flex items-center justify-center gap-3 rounded-full bg-gradient-to-r from-green to-green-soft px-10 py-5 font-display text-base font-bold uppercase tracking-wider text-white shadow-2xl shadow-green/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-green/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-soft focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
           >
             Join the NexRise Universe Today
@@ -67,12 +67,12 @@ export default function FinalCTA() {
           <div className="mt-14 flex flex-col items-center gap-4">
             <div className="rounded-2xl border border-white/15 bg-white p-4 shadow-2xl">
               <QRCodeSVG
-                value="https://www.nexrisetalent.com"
+                value="https://nexrise-phi.vercel.app/#/journey"
                 size={140}
                 level="M"
                 fgColor="#071A3D"
                 bgColor="#ffffff"
-                title="Scan to visit nexrisetalent.com"
+                title="Scan to start your NexRise student journey"
               />
             </div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.3em] text-slate-300">

@@ -17,7 +17,7 @@ const PLANS = [
       'Career Insights & More',
     ],
     cta: 'Get Started',
-    href: '#career-twin',
+    href: '#/journey',
     accent: 'green',
     popular: false,
   },

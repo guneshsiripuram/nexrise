@@ -83,14 +83,14 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <a
-            href="#contact"
+            href="/admin"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy transition-colors hover:text-purple"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             Login
           </a>
           <a
-            href="#membership"
+            href="#/journey"
             className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-deepblue to-purple px-5 py-2.5 font-display text-sm font-semibold text-white shadow-md shadow-purple/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple/40"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -125,7 +125,7 @@ export default function Navbar() {
           </div>
           <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4">
             <a
-              href="#contact"
+              href="/admin"
               onClick={() => setOpen(false)}
               className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-deepblue/20 px-5 py-3 font-display text-sm font-semibold text-navy"
             >
@@ -133,7 +133,7 @@ export default function Navbar() {
               Login
             </a>
             <a
-              href="#membership"
+              href="#/journey"
               onClick={() => setOpen(false)}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-deepblue to-purple px-5 py-3 font-display text-sm font-semibold text-white shadow-md shadow-purple/25"
             >

@@ -35,6 +35,37 @@ export async function insertRow(table, row) {
   return { ok: true }
 }
 
+/**
+ * Insert a row with a client-generated id and return it (e.g. to link
+ * follow-up records like resumes or assessments to this row).
+ * The id is generated in the browser so the insert never needs a SELECT
+ * privilege on the table (anon roles keep insert-only grants).
+ * Returns { ok: true, data } on success or { ok: false, error } on failure.
+ */
+export async function insertRowAndGet(table, row) {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      ok: false,
+      error:
+        'We could not save your data right now. The database is not connected yet — please try again later.',
+    }
+  }
+  const withId = { ...row, id: row.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : undefined) }
+  if (!withId.id) {
+    return { ok: false, error: 'Your browser does not support secure id generation. Please use a modern browser.' }
+  }
+  const { error } = await supabase.from(table).insert(withId)
+  if (error) {
+    console.error(`[NexRise] insert into ${table} failed:`, error)
+    return {
+      ok: false,
+      error:
+        'We could not save your data right now. Please check your connection and try again later.',
+    }
+  }
+  return { ok: true, data: { id: withId.id } }
+}
+
 export function friendlyDbError() {
   return 'We could not save your data right now. Please check your connection and try again.'
 }

@@ -16,11 +16,14 @@ import FinalCTA from './components/FinalCTA'
 import Footer from './components/Footer'
 import BackToTop from './components/BackToTop'
 import AdminDashboard from './pages/AdminDashboard'
+import StudentJourney from './pages/StudentJourney'
 
 function getRoute() {
   const hash = window.location.hash
   if (hash === '#/admin' || hash === '#admin') return 'admin'
+  if (hash === '#/journey' || hash === '#journey') return 'journey'
   if (window.location.pathname.startsWith('/admin')) return 'admin'
+  if (window.location.pathname.startsWith('/journey')) return 'journey'
   return 'site'
 }
 
@@ -63,6 +66,7 @@ function App() {
   }, [])
 
   if (route === 'admin') return <AdminDashboard />
+  if (route === 'journey') return <StudentJourney />
   return <Site />
 }
 

@@ -85,7 +85,8 @@ function OrbitHub({ title, tagline, color, label, services }) {
               className="absolute flex -translate-x-1/2 -translate-y-1/2"
               style={{ left: `${positions[i].x}%`, top: `${positions[i].y}%` }}
             >
-              <div
+              <a
+                href={color === 'green' ? '#/journey' : '#contact'}
                 className={`group flex items-center gap-2 rounded-full border bg-white/95 px-3 py-2 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${
                   color === 'green'
                     ? 'border-green/20 hover:shadow-green/25'
@@ -104,7 +105,7 @@ function OrbitHub({ title, tagline, color, label, services }) {
                 <span className="text-[11px] font-semibold leading-tight text-navy sm:text-xs">
                   {service.label}
                 </span>
-              </div>
+              </a>
             </div>
           )
         })}

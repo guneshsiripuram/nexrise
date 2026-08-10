@@ -13,80 +13,9 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { insertRow } from '../lib/supabaseClient'
+import { scoreFrom, matchPath } from '../lib/scoring'
 import { SectionHeading } from './ui'
 import ScrollReveal from './ScrollReveal'
-
-const CAREER_PATHS = {
-  'software': {
-    role: 'Software Engineer',
-    skills: ['React', 'SQL', 'Data Structures', 'Cloud Computing'],
-    action: 'Improve DSA and build 2 production-level projects.',
-  },
-  'data': {
-    role: 'Data Analyst',
-    skills: ['SQL', 'Python', 'Power BI', 'Statistics'],
-    action: 'Master SQL and build a portfolio of 3 data dashboards.',
-  },
-  'marketing': {
-    role: 'Digital Marketing Specialist',
-    skills: ['SEO', 'Google Ads', 'Content Strategy', 'Analytics'],
-    action: 'Run 2 live campaigns and earn Google Ads certification.',
-  },
-  'design': {
-    role: 'UI/UX Designer',
-    skills: ['Figma', 'User Research', 'Prototyping', 'Design Systems'],
-    action: 'Create 3 case studies and a polished design portfolio.',
-  },
-  'finance': {
-    role: 'Financial Analyst',
-    skills: ['Excel', 'Financial Modeling', 'Power BI', 'CFA Basics'],
-    action: 'Complete financial modeling and prepare for 2 internships.',
-  },
-  'hr': {
-    role: 'HR & Talent Specialist',
-    skills: ['Sourcing', 'ATS Tools', 'Interviewing', 'HR Analytics'],
-    action: 'Earn HR certification and build your recruiting portfolio.',
-  },
-  'ai': {
-    role: 'AI/ML Engineer',
-    skills: ['Python', 'Machine Learning', 'Deep Learning', 'LLMs'],
-    action: 'Deploy 2 ML models and complete a hands-on AI project.',
-  },
-}
-
-const DEFAULT_PATH = {
-  role: 'Software Engineer',
-  skills: ['React', 'SQL', 'Data Structures', 'Cloud Computing'],
-  action: 'Improve DSA and build 2 production-level projects.',
-}
-
-function scoreFrom({ education, skills, experience }) {
-  let score = 55
-  const eduMap = {
-    'B.Tech': 10,
-    'M.Tech': 14,
-    'B.Sc': 7,
-    'M.Sc': 10,
-    'BCA': 7,
-    'MCA': 11,
-    'MBA': 9,
-    'Diploma': 5,
-    'B.Com': 6,
-    'Others': 5,
-  }
-  score += eduMap[education] ?? 5
-  const skillCount = skills.length
-  score += Math.min(skillCount, 6) * 3
-  const expNum = parseInt(experience, 10) || 0
-  score += Math.min(expNum, 6) * 2
-  return Math.max(42, Math.min(96, score))
-}
-
-function matchPath(goal, role) {
-  const text = `${goal} ${role}`.toLowerCase()
-  const found = Object.keys(CAREER_PATHS).find((key) => text.includes(key))
-  return CAREER_PATHS[found] || DEFAULT_PATH
-}
 
 function ProgressRing({ value }) {
   const r = 64
@@ -478,10 +407,10 @@ export default function CareerTwinDemo() {
                       </p>
                     )}
                     <a
-                      href="#membership"
+                      href="#/journey"
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-deepblue to-green px-7 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-white shadow-lg shadow-green/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green/35"
                     >
-                      Unlock Your Full AI Twin
+                      Build Your Full AI Twin
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>

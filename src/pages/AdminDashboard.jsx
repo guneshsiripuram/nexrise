@@ -15,6 +15,10 @@ import {
   RefreshCw,
   Inbox,
   UserCheck,
+  Route,
+  Download,
+  FileText,
+  Briefcase,
 } from 'lucide-react'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
 
@@ -174,6 +178,8 @@ export default function AdminDashboard() {
     candidates: [],
     contacts: [],
     assessments: [],
+    resumes: [],
+    placements: [],
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -185,7 +191,7 @@ export default function AdminDashboard() {
     setRefreshing(true)
     setError('')
     try {
-      const [c, co, a] = await Promise.all([
+      const [c, co, a, r, p] = await Promise.all([
         supabase
           .from('candidates')
           .select('*')
@@ -201,11 +207,23 @@ export default function AdminDashboard() {
           .select('*')
           .order('created_at', { ascending: false })
           .limit(50),
+        supabase
+          .from('candidate_resumes')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50),
+        supabase
+          .from('placements')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50),
       ])
       if (c.error) throw c.error
       if (co.error) throw co.error
       if (a.error) throw a.error
-      setData({ candidates: c.data, contacts: co.data, assessments: a.data })
+      if (r.error) throw r.error
+      if (p.error) throw p.error
+      setData({ candidates: c.data, contacts: co.data, assessments: a.data, resumes: r.data, placements: p.data })
     } catch (err) {
       setError(`Could not load data: ${err.message}`)
     } finally {
@@ -278,6 +296,26 @@ export default function AdminDashboard() {
           }))
         },
       )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'candidate_resumes' },
+        (payload) => {
+          setData((d) => ({
+            ...d,
+            resumes: [payload.new, ...d.resumes].slice(0, 50),
+          }))
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'placements' },
+        (payload) => {
+          setData((d) => ({
+            ...d,
+            placements: [payload.new, ...d.placements].slice(0, 50),
+          }))
+        },
+      )
       .subscribe()
 
     return () => {
@@ -334,7 +372,19 @@ export default function AdminDashboard() {
     { id: 'candidates', label: 'Candidates', icon: UserCheck },
     { id: 'messages', label: 'Messages', icon: Inbox },
     { id: 'assessments', label: 'Assessments', icon: BrainCircuit },
+    { id: 'journey', label: 'Journey', icon: Route },
   ]
+
+  const downloadResume = async (row) => {
+    const { data, error } = await supabase.storage
+      .from('resumes')
+      .createSignedUrl(row.file_path, 120)
+    if (error || !data?.signedUrl) {
+      setError('Could not open this resume. Make sure the storage policies are applied.')
+      return
+    }
+    window.open(data.signedUrl, '_blank')
+  }
 
   return (
     <div className="min-h-screen bg-mist">
@@ -511,6 +561,98 @@ export default function AdminDashboard() {
                   ))}
                 </ul>
               )}
+            </div>
+          ) : tab === 'journey' ? (
+            <div className="flex flex-col gap-6">
+              <div className="overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-lg shadow-navy/5">
+                <div className="flex items-center gap-2 p-6 md:p-8">
+                  <FileText className="h-5 w-5 text-brightblue" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-bold text-navy">Resume Uploads</h2>
+                </div>
+                {data.resumes.length === 0 ? (
+                  <p className="pb-10 text-center text-sm text-slate-400">
+                    No resumes uploaded yet. Students upload their resumes during the journey.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto pb-2">
+                    <table className="w-full min-w-[48rem] text-left">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-mist/60">
+                          {['Candidate', 'File', 'Type', 'Size', 'Uploaded', ''].map((h) => (
+                            <th key={h} className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.resumes.map((r) => (
+                          <tr key={r.id} className="border-b border-slate-100 last:border-0 hover:bg-mist/50">
+                            <td className="px-4 py-3 text-sm font-semibold text-navy">{orDash(r.candidate_name)}</td>
+                            <td className="px-4 py-3 text-sm text-slate-600">{orDash(r.original_name)}</td>
+                            <td className="px-4 py-3 text-sm text-slate-600">{orDash(r.mime_type)}</td>
+                            <td className="px-4 py-3 text-sm text-slate-600">
+                              {r.file_size ? `${Math.round(r.file_size / 1024)} KB` : '—'}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-slate-400">{formatDate(r.created_at)}</td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                type="button"
+                                onClick={() => downloadResume(r)}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-brightblue transition-colors hover:border-brightblue hover:bg-brightblue/5"
+                              >
+                                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                Open
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-lg shadow-navy/5">
+                <div className="flex items-center gap-2 p-6 md:p-8">
+                  <Briefcase className="h-5 w-5 text-green" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-bold text-navy">Placement Pipeline</h2>
+                </div>
+                {data.placements.length === 0 ? (
+                  <p className="pb-10 text-center text-sm text-slate-400">
+                    No placement profiles yet. They appear here when students finish the journey.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto pb-2">
+                    <table className="w-full min-w-[48rem] text-left">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-mist/60">
+                          {['Candidate', 'Career Goal', 'Status', 'Stage', 'Applied'].map((h) => (
+                            <th key={h} className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data.placements.map((p) => (
+                          <tr key={p.id} className="border-b border-slate-100 last:border-0 hover:bg-mist/50">
+                            <td className="px-4 py-3 text-sm font-semibold text-navy">{orDash(p.candidate_name)}</td>
+                            <td className="px-4 py-3 text-sm text-slate-600">{orDash(p.career_goal)}</td>
+                            <td className="px-4 py-3 text-sm">
+                              <span className="rounded-full bg-green/10 px-2.5 py-1 text-xs font-bold text-green">
+                                {orDash(p.status)}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-sm text-slate-600">{orDash(p.stage)}</td>
+                            <td className="px-4 py-3 text-xs text-slate-400">{formatDate(p.created_at)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           ) : (
             <TableCard
