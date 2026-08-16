@@ -1,0 +1,19 @@
+project_id = "evsvvmvknqpscqdysfvv"
+
+# NexRise trusted write boundary — every Edge Function requires a valid
+# Supabase JWT (anon key or user session token) from the gateway.
+# The browser always sends one via supabase.functions.invoke.
+[functions.submit-candidate]
+verify_jwt = true
+
+[functions.submit-contact]
+verify_jwt = true
+
+[functions.submit-assessment]
+verify_jwt = true
+
+[functions.submit-placement]
+verify_jwt = true
+
+[functions.upload-resume]
+verify_jwt = true

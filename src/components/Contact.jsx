@@ -9,7 +9,7 @@ import {
   Loader2,
   AlertTriangle,
 } from 'lucide-react'
-import { insertRow } from '../lib/supabaseClient'
+import { submitContact } from '../lib/functionsClient'
 import { SectionHeading } from './ui'
 import ScrollReveal from './ScrollReveal'
 
@@ -66,7 +66,7 @@ export default function Contact() {
     }
     setStatus('sending')
     setError('')
-    const result = await insertRow('contact_submissions', payload)
+    const result = await submitContact(payload)
     if (result.ok) {
       setStatus('sent')
       form.reset()

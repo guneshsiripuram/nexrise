@@ -12,8 +12,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react'
-import { insertRow } from '../lib/supabaseClient'
-import { scoreFrom, matchPath } from '../lib/scoring'
+import { submitAssessment } from '../lib/functionsClient'
 import { SectionHeading } from './ui'
 import ScrollReveal from './ScrollReveal'
 
@@ -86,43 +85,36 @@ export default function CareerTwinDemo() {
     setPhase('scanning')
     setSaveState('idle')
     setSaveError('')
-    setTimeout(() => {
-      const skills = form.skills
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-      const score = scoreFrom({
-        education: form.education,
-        skills,
-        experience: form.experience,
-      })
-      const path = matchPath(form.goal, form.name)
-      const growth = score >= 75 ? 'High' : score >= 55 ? 'Medium' : 'Steady'
-      setResult({ score, path, growth })
-      setPhase('done')
-      saveAssessment({
+    setTimeout(async () => {
+      const result = await submitAssessment({
         candidate_name: form.name,
         education: form.education,
-        skills: skills.join(', '),
+        skills: form.skills,
         experience: form.experience ? Number(form.experience) : null,
         career_goal: form.goal,
-        readiness_score: score,
-        recommended_career: path.role,
-        recommended_skills: path.skills.join(', '),
-        recommendation: path.action,
       })
+      if (result.ok) {
+        const data = result.data
+        setResult({
+          score: data.readiness_score,
+          growth: data.growth,
+          path: {
+            role: data.recommended_career,
+            skills: (data.recommended_skills || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
+            action: data.recommendation,
+          },
+        })
+        setPhase('done')
+        setSaveState('saved')
+      } else {
+        setPhase('idle')
+        setSaveState('error')
+        setSaveError(result.error)
+      }
     }, 2400)
-  }
-
-  const saveAssessment = async (payload) => {
-    setSaveState('saving')
-    const result = await insertRow('career_assessments', payload)
-    if (result.ok) {
-      setSaveState('saved')
-    } else {
-      setSaveState('error')
-      setSaveError(result.error)
-    }
   }
 
   const reset = () => {
@@ -288,6 +280,12 @@ export default function CareerTwinDemo() {
                   </>
                 )}
               </button>
+              {phase === 'idle' && saveError && (
+                <p className="mt-4 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" aria-hidden="true" />
+                  {saveError}
+                </p>
+              )}
             </form>
           </ScrollReveal>
 

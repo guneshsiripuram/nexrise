@@ -10,7 +10,7 @@ import {
   TrendingUp,
   ShieldCheck,
 } from 'lucide-react'
-import { insertRow } from '../lib/supabaseClient'
+import { submitCandidate } from '../lib/functionsClient'
 import { SectionHeading } from './ui'
 import ScrollReveal from './ScrollReveal'
 
@@ -54,7 +54,7 @@ export default function CandidateSignup() {
     }
     setStatus('saving')
     setError('')
-    const result = await insertRow('candidates', {
+    const result = await submitCandidate({
       ...form,
       experience: form.experience ? Number(form.experience) : null,
     })

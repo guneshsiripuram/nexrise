@@ -24,9 +24,15 @@ import {
   Building2,
   RefreshCw,
 } from 'lucide-react'
-import { supabase, isSupabaseConfigured, insertRow, insertRowAndGet } from '../lib/supabaseClient'
-import { scoreFrom, matchPath, growthFor, salaryForecast } from '../lib/scoring'
-import { resumeFileError, safeFileName } from '../lib/validation'
+import { isSupabaseConfigured } from '../lib/supabaseClient'
+import {
+  submitCandidate,
+  uploadResume as submitResumeUpload,
+  submitAssessment,
+  submitPlacement,
+} from '../lib/functionsClient'
+import { salaryForecast } from '../lib/scoring'
+import { resumeFileError } from '../lib/validation'
 
 const STEPS = [
   { id: 'register', label: 'Register', icon: UserPlus },
@@ -283,7 +289,7 @@ export default function StudentJourney() {
     }
     setRegState('saving')
     setRegError('')
-    const result = await insertRowAndGet('candidates', {
+    const result = await submitCandidate({
       full_name: regForm.full_name,
       email: regForm.email,
       phone: regForm.phone || null,
@@ -310,35 +316,18 @@ export default function StudentJourney() {
       setResumeError(fileError)
       return
     }
-    if (!supabase) {
-      setResumeState('error')
-      setResumeError('Resume storage is not ready on the server yet — you can continue without uploading.')
-      return
-    }
     setResumeState('uploading')
     setResumeError('')
-    const safeName = safeFileName(resumeFile.name)
-    const path = `${candidateId}/${Date.now()}-${safeName}`
-    const { error: upErr } = await supabase.storage.from('resumes').upload(path, resumeFile)
-    if (upErr) {
-      setResumeState('error')
-      setResumeError('Resume storage is not ready on the server yet — you can continue without uploading.')
-      return
-    }
-    const ins = await insertRow('candidate_resumes', {
+    const result = await submitResumeUpload({
       candidate_id: candidateId,
       candidate_name: regForm.full_name,
-      original_name: resumeFile.name,
-      file_path: path,
-      file_size: resumeFile.size,
-      mime_type: resumeFile.type,
+      file: resumeFile,
     })
-    if (ins.ok) {
+    if (result.ok) {
       setResumeState('uploaded')
     } else {
-      await supabase.storage.from('resumes').remove([path]).catch(() => {})
       setResumeState('error')
-      setResumeError('Your file uploaded but the record could not be saved, so the upload was rolled back. You can continue without it.')
+      setResumeError(result.error)
     }
   }
 
@@ -347,33 +336,32 @@ export default function StudentJourney() {
     setAssessState('scanning')
     setAssessError('')
     setTimeout(async () => {
-      const skills = regForm.skills
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-      const score = scoreFrom({
-        education: regForm.education,
-        skills,
-        experience: regForm.experience,
-      })
-      const path = matchPath(regForm.career_goal, regForm.full_name)
-      const result = { score, path, growth: growthFor(score) }
-      setAssessment(result)
-      setAssessState('done')
-      const ins = await insertRow('career_assessments', {
+      const result = await submitAssessment({
         candidate_id: candidateId,
         candidate_name: regForm.full_name,
         education: regForm.education,
-        skills: skills.join(', '),
+        skills: regForm.skills,
         experience: regForm.experience ? Number(regForm.experience) : null,
         career_goal: regForm.career_goal,
-        readiness_score: score,
-        recommended_career: path.role,
-        recommended_skills: path.skills.join(', '),
-        recommendation: path.action,
       })
-      if (!ins.ok) {
-        setAssessError(ins.error)
+      if (result.ok) {
+        const data = result.data
+        setAssessment({
+          score: data.readiness_score,
+          growth: data.growth,
+          path: {
+            role: data.recommended_career,
+            skills: (data.recommended_skills || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
+            action: data.recommendation,
+          },
+        })
+        setAssessState('done')
+      } else {
+        setAssessState('idle')
+        setAssessError(result.error)
       }
     }, 2200)
   }
@@ -420,12 +408,10 @@ export default function StudentJourney() {
     if (saveState === 'saving') return
     setSaveState('saving')
     setSaveError('')
-    const result = await insertRow('placements', {
+    const result = await submitPlacement({
       candidate_id: candidateId,
       candidate_name: regForm.full_name,
       career_goal: regForm.career_goal,
-      status: 'Applied',
-      stage: 'Profile created',
     })
     if (result.ok) {
       setPlacementSaved(true)
@@ -744,6 +730,13 @@ export default function StudentJourney() {
                       <ScanLine className="h-4 w-4" aria-hidden="true" />
                       Analyze My Career
                     </button>
+                  )}
+                  {assessError && (
+                    <div className="w-full">
+                      <ErrorBanner>
+                        We couldn&apos;t complete your assessment. {assessError}
+                      </ErrorBanner>
+                    </div>
                   )}
                 </div>
               )}
