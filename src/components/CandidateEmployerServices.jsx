@@ -1,42 +1,8 @@
 import { useEffect, useState } from 'react'
-import {
-  UserRound,
-  Compass,
-  Mic,
-  FileText,
-  Handshake,
-  BookOpen,
-  Users,
-  UserSearch,
-  ClipboardList,
-  HeartPulse,
-  GitBranch,
-  BarChart3,
-  BadgeCheck,
-  ArrowRight,
-  Sparkles,
-} from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { SectionHeading } from './ui'
 import ScrollReveal from './ScrollReveal'
-
-const CANDIDATE_SERVICES = [
-  { label: 'Personal AI Mentor', icon: UserRound, color: 'text-green bg-green/10' },
-  { label: 'AI Career Advisor', icon: Compass, color: 'text-green bg-green/10' },
-  { label: 'AI Interview Simulator', icon: Mic, color: 'text-green bg-green/10' },
-  { label: 'AI Resume Optimizer', icon: FileText, color: 'text-green bg-green/10' },
-  { label: 'AI Salary Negotiator', icon: Handshake, color: 'text-green bg-green/10' },
-  { label: 'AI Learning Recommender', icon: BookOpen, color: 'text-green bg-green/10' },
-  { label: 'AI Networking Assistant', icon: Users, color: 'text-green bg-green/10' },
-]
-
-const EMPLOYER_SERVICES = [
-  { label: 'AI Recruiter', icon: UserSearch, color: 'text-brightblue bg-brightblue/10' },
-  { label: 'AI Workforce Planner', icon: ClipboardList, color: 'text-brightblue bg-brightblue/10' },
-  { label: 'AI Retention Predictor', icon: HeartPulse, color: 'text-brightblue bg-brightblue/10' },
-  { label: 'AI Succession Planner', icon: GitBranch, color: 'text-brightblue bg-brightblue/10' },
-  { label: 'Hiring Analytics', icon: BarChart3, color: 'text-brightblue bg-brightblue/10' },
-  { label: 'Verified Talent Pool Access', icon: BadgeCheck, color: 'text-brightblue bg-brightblue/10' },
-]
+import { CANDIDATE_AI_SOLUTIONS, EMPLOYER_AI_SOLUTIONS, ACCENTS, aiRoute } from '../data/aiSolutions'
 
 export default function CandidateEmployerServices() {
   const [tab, setTab] = useState('candidate')
@@ -53,7 +19,7 @@ export default function CandidateEmployerServices() {
   }, [])
 
   const isCandidate = tab === 'candidate'
-  const list = isCandidate ? CANDIDATE_SERVICES : EMPLOYER_SERVICES
+  const list = isCandidate ? CANDIDATE_AI_SOLUTIONS : EMPLOYER_AI_SOLUTIONS
 
   return (
     <section id="candidates" className="bg-mist py-20 md:py-28">
@@ -125,17 +91,17 @@ export default function CandidateEmployerServices() {
 
             <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {list.map((s) => (
-                <li key={s.label}>
+                <li key={s.id}>
                   <a
-                    href={isCandidate ? '#/journey' : '#contact'}
+                    href={aiRoute(s.id)}
                     className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-mist/60 p-3 transition-all hover:border-slate-200 hover:bg-white hover:shadow-md"
                   >
                     <span
-                      className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${s.color}`}
+                      className={`flex h-9 w-9 flex-none items-center justify-center rounded-xl ${ACCENTS[s.accent].softBg} ${ACCENTS[s.accent].text}`}
                     >
                       <s.icon className="h-4.5 w-4.5" aria-hidden="true" />
                     </span>
-                    <span className="text-sm font-medium text-navy">{s.label}</span>
+                    <span className="text-sm font-medium text-navy">{s.name}</span>
                   </a>
                 </li>
               ))}
@@ -191,7 +157,7 @@ export default function CandidateEmployerServices() {
                   const rad = (angle * Math.PI) / 180
                   return (
                     <div
-                      key={s.label}
+                      key={s.id}
                       className="absolute hidden sm:block"
                       style={{
                         left: `${50 + 40 * Math.cos(rad)}%`,
@@ -200,7 +166,7 @@ export default function CandidateEmployerServices() {
                       }}
                     >
                       <span
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl border bg-white shadow-lg backdrop-blur ${s.color}`}
+                        className={`flex h-12 w-12 items-center justify-center rounded-2xl border bg-white shadow-lg backdrop-blur ${ACCENTS[s.accent].softBg} ${ACCENTS[s.accent].text}`}
                       >
                         <s.icon className="h-5 w-5" aria-hidden="true" />
                       </span>

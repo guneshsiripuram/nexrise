@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { supabase, isSupabaseConfigured, insertRow, insertRowAndGet } from '../lib/supabaseClient'
 import { scoreFrom, matchPath, growthFor, salaryForecast } from '../lib/scoring'
+import { resumeFileError, safeFileName } from '../lib/validation'
 
 const STEPS = [
   { id: 'register', label: 'Register', icon: UserPlus },
@@ -45,6 +46,16 @@ const PREFILL = {
   skills: 'React, SQL, Python, Communication',
   experience: '1',
   career_goal: 'Software Development',
+}
+
+const EMPTY_FORM = {
+  full_name: '',
+  email: '',
+  phone: '',
+  education: '',
+  skills: '',
+  experience: '',
+  career_goal: '',
 }
 
 const INTERVIEW_QUESTIONS = [
@@ -173,16 +184,16 @@ function ErrorBanner({ children }) {
 function ProgressBar({ index }) {
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1 sm:gap-1.5">
         {STEPS.map((s, i) => (
-          <div key={s.id} className="flex flex-1 flex-col gap-1.5">
+          <div key={s.id} className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-1.5">
             <div
               className={`h-1.5 rounded-full transition-all duration-500 ${
                 i <= index ? 'bg-gradient-to-r from-deepblue to-purple' : 'bg-slate-200'
               }`}
             />
             <p
-              className={`text-center text-[10px] font-semibold uppercase tracking-wider ${
+              className={`text-center text-[7px] font-semibold uppercase leading-tight tracking-tight sm:text-[10px] sm:leading-normal sm:tracking-wider ${
                 i === index ? 'text-purple' : i < index ? 'text-green' : 'text-slate-400'
               }`}
             >
@@ -235,7 +246,7 @@ function ScoreRing({ value, size = 160 }) {
 export default function StudentJourney() {
   const [index, setIndex] = useState(0)
   const [candidateId, setCandidateId] = useState(null)
-  const [regForm, setRegForm] = useState({ ...PREFILL })
+  const [regForm, setRegForm] = useState({ ...EMPTY_FORM })
   const [regState, setRegState] = useState('idle')
   const [regError, setRegError] = useState('')
 
@@ -245,6 +256,7 @@ export default function StudentJourney() {
 
   const [assessment, setAssessment] = useState(null)
   const [assessState, setAssessState] = useState('idle')
+  const [assessError, setAssessError] = useState('')
 
   const [interview, setInterview] = useState({
     qi: 0,
@@ -265,6 +277,10 @@ export default function StudentJourney() {
   const register = async (e) => {
     e.preventDefault()
     if (regState === 'saving') return
+    if (e.target.elements.company?.value) {
+      setRegState('saved')
+      return
+    }
     setRegState('saving')
     setRegError('')
     const result = await insertRowAndGet('candidates', {
@@ -288,9 +304,21 @@ export default function StudentJourney() {
 
   const uploadResume = async () => {
     if (!resumeFile) return
+    const fileError = resumeFileError(resumeFile)
+    if (fileError) {
+      setResumeState('error')
+      setResumeError(fileError)
+      return
+    }
+    if (!supabase) {
+      setResumeState('error')
+      setResumeError('Resume storage is not ready on the server yet — you can continue without uploading.')
+      return
+    }
     setResumeState('uploading')
     setResumeError('')
-    const path = `${candidateId}/${Date.now()}-${resumeFile.name}`
+    const safeName = safeFileName(resumeFile.name)
+    const path = `${candidateId}/${Date.now()}-${safeName}`
     const { error: upErr } = await supabase.storage.from('resumes').upload(path, resumeFile)
     if (upErr) {
       setResumeState('error')
@@ -308,15 +336,17 @@ export default function StudentJourney() {
     if (ins.ok) {
       setResumeState('uploaded')
     } else {
+      await supabase.storage.from('resumes').remove([path]).catch(() => {})
       setResumeState('error')
-      setResumeError('Your file uploaded but the record could not be saved. You can continue without it.')
+      setResumeError('Your file uploaded but the record could not be saved, so the upload was rolled back. You can continue without it.')
     }
   }
 
   const runAssessment = () => {
     if (assessState === 'scanning') return
     setAssessState('scanning')
-    setTimeout(() => {
+    setAssessError('')
+    setTimeout(async () => {
       const skills = regForm.skills
         .split(',')
         .map((s) => s.trim())
@@ -330,7 +360,7 @@ export default function StudentJourney() {
       const result = { score, path, growth: growthFor(score) }
       setAssessment(result)
       setAssessState('done')
-      insertRow('career_assessments', {
+      const ins = await insertRow('career_assessments', {
         candidate_id: candidateId,
         candidate_name: regForm.full_name,
         education: regForm.education,
@@ -342,6 +372,9 @@ export default function StudentJourney() {
         recommended_skills: path.skills.join(', '),
         recommendation: path.action,
       })
+      if (!ins.ok) {
+        setAssessError(ins.error)
+      }
     }, 2200)
   }
 
@@ -416,6 +449,7 @@ export default function StudentJourney() {
     setResumeError('')
     setAssessment(null)
     setAssessState('idle')
+    setAssessError('')
     setInterview({ qi: 0, answer: '', answers: [], feedback: '', done: false })
     setPlacementSaved(false)
     setSaveState('idle')
@@ -478,17 +512,25 @@ export default function StudentJourney() {
               }
             >
               <form onSubmit={register} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <input
+                  type="text"
+                  name="company"
+                  autoComplete="off"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="sm:col-span-2">
                   <label htmlFor="j-name" className={LABEL_STYLES}>Full Name</label>
-                  <input id="j-name" type="text" required value={regForm.full_name} onChange={set('full_name')} placeholder="Your full name" className={FIELD_STYLES} />
+                  <input id="j-name" type="text" required maxLength={100} value={regForm.full_name} onChange={set('full_name')} placeholder="Your full name" className={FIELD_STYLES} />
                 </div>
                 <div>
                   <label htmlFor="j-email" className={LABEL_STYLES}>Email Address</label>
-                  <input id="j-email" type="email" required value={regForm.email} onChange={set('email')} placeholder="you@example.com" className={FIELD_STYLES} />
+                  <input id="j-email" type="email" required maxLength={254} value={regForm.email} onChange={set('email')} placeholder="you@example.com" className={FIELD_STYLES} />
                 </div>
                 <div>
                   <label htmlFor="j-phone" className={LABEL_STYLES}>Phone</label>
-                  <input id="j-phone" type="tel" value={regForm.phone} onChange={set('phone')} placeholder="+91 XXXXX XXXXX" className={FIELD_STYLES} />
+                  <input id="j-phone" type="tel" maxLength={20} value={regForm.phone} onChange={set('phone')} placeholder="+91 XXXXX XXXXX" className={FIELD_STYLES} />
                 </div>
                 <div>
                   <label htmlFor="j-edu" className={LABEL_STYLES}>Education</label>
@@ -505,7 +547,7 @@ export default function StudentJourney() {
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="j-skills" className={LABEL_STYLES}>Skills</label>
-                  <input id="j-skills" type="text" required value={regForm.skills} onChange={set('skills')} placeholder="e.g. React, SQL, Communication" className={FIELD_STYLES} />
+                  <input id="j-skills" type="text" required maxLength={1000} value={regForm.skills} onChange={set('skills')} placeholder="e.g. React, SQL, Communication" className={FIELD_STYLES} />
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="j-goal" className={LABEL_STYLES}>Career Goal</label>
@@ -575,7 +617,17 @@ export default function StudentJourney() {
                   id="j-resume"
                   type="file"
                   accept=".pdf,.doc,.docx"
-                  onChange={(e) => setResumeFile(e.target.files[0] || null)}
+                  onChange={(e) => {
+                    const file = e.target.files[0] || null
+                    const err = file ? resumeFileError(file) : null
+                    if (err) {
+                      setResumeFile(null)
+                      setResumeError(err)
+                    } else {
+                      setResumeFile(file)
+                      setResumeError('')
+                    }
+                  }}
                   className="block w-full max-w-md text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-deepblue file:px-5 file:py-2.5 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:text-white hover:file:bg-navy"
                 />
                 {resumeFile && (
@@ -637,6 +689,14 @@ export default function StudentJourney() {
                     View Assessment Result
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
+                  {assessError && (
+                    <div className="w-full">
+                      <ErrorBanner>
+                        Your assessment result was generated, but it could not be saved to your
+                        profile. {assessError}
+                      </ErrorBanner>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-6">

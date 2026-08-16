@@ -3,7 +3,7 @@ import { Menu, X, LogIn, Sparkles } from 'lucide-react'
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'AI Solutions', href: '#ai-solutions' },
+  { label: 'AI Solutions', href: '#/ai' },
   { label: 'Candidates', href: '#candidates' },
   { label: 'Employers', href: '#employers' },
   { label: 'Membership', href: '#membership' },

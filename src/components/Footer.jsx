@@ -47,7 +47,7 @@ const SOCIALS = [
 ]
 
 const QUICK_LINKS = [
-  { label: 'AI Solutions', href: '#ai-solutions' },
+  { label: 'AI Solutions', href: '#/ai' },
   { label: 'Candidates', href: '#candidates' },
   { label: 'Employers', href: '#employers' },
   { label: 'Membership', href: '#membership' },

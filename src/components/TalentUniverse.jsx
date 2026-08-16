@@ -1,19 +1,5 @@
-import {
-  UserRound,
-  Compass,
-  Mic,
-  FileText,
-  Handshake,
-  BookOpen,
-  Users,
-  UserSearch,
-  ClipboardList,
-  HeartPulse,
-  GitBranch,
-  BarChart3,
-  BadgeCheck,
-} from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
+import { CANDIDATE_AI_SOLUTIONS, EMPLOYER_AI_SOLUTIONS, aiRoute } from '../data/aiSolutions'
 
 function OrbitHub({ title, tagline, color, label, services }) {
   const radius = 42
@@ -81,12 +67,12 @@ function OrbitHub({ title, tagline, color, label, services }) {
           const Icon = service.icon
           return (
             <div
-              key={service.label}
+              key={service.id}
               className="absolute flex -translate-x-1/2 -translate-y-1/2"
               style={{ left: `${positions[i].x}%`, top: `${positions[i].y}%` }}
             >
               <a
-                href={color === 'green' ? '#/journey' : '#contact'}
+                href={aiRoute(service.id)}
                 className={`group flex items-center gap-2 rounded-full border bg-white/95 px-3 py-2 shadow-lg backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl ${
                   color === 'green'
                     ? 'border-green/20 hover:shadow-green/25'
@@ -103,7 +89,7 @@ function OrbitHub({ title, tagline, color, label, services }) {
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <span className="text-[11px] font-semibold leading-tight text-navy sm:text-xs">
-                  {service.label}
+                  {service.name}
                 </span>
               </a>
             </div>
@@ -149,29 +135,14 @@ export default function TalentUniverse() {
             color="green"
             label="Candidates"
             tagline="One AI companion for every step of your career."
-              services={[
-                { label: 'Personal AI Mentor', icon: UserRound },
-                { label: 'AI Career Advisor', icon: Compass },
-                { label: 'AI Interview Simulator', icon: Mic },
-                { label: 'AI Resume Optimizer', icon: FileText },
-                { label: 'AI Salary Negotiator', icon: Handshake },
-                { label: 'AI Learning Recommender', icon: BookOpen },
-                { label: 'AI Networking Assistant', icon: Users },
-              ]}
+            services={CANDIDATE_AI_SOLUTIONS}
           />
           <OrbitHub
             title={['Your AI', 'Hiring Partner']}
             color="blue"
             label="Employers"
             tagline="An intelligent command center for your workforce."
-              services={[
-                { label: 'AI Recruiter', icon: UserSearch },
-                { label: 'AI Workforce Planner', icon: ClipboardList },
-                { label: 'AI Retention Predictor', icon: HeartPulse },
-                { label: 'AI Succession Planner', icon: GitBranch },
-                { label: 'Hiring Analytics', icon: BarChart3 },
-                { label: 'Verified Talent Pool Access', icon: BadgeCheck },
-              ]}
+            services={EMPLOYER_AI_SOLUTIONS}
           />
         </div>
       </div>

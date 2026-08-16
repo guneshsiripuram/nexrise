@@ -52,12 +52,17 @@ export default function Contact() {
     if (status === 'sending') return
     const form = e.target
     const data = new FormData(form)
+    if (data.get('website')) {
+      setStatus('sent')
+      form.reset()
+      return
+    }
     const payload = {
-      name: data.get('name'),
-      email: data.get('email'),
+      name: (data.get('name') || '').trim(),
+      email: (data.get('email') || '').trim(),
       phone: data.get('phone') || null,
       subject: data.get('subject'),
-      message: data.get('message'),
+      message: (data.get('message') || '').trim(),
     }
     setStatus('sending')
     setError('')
@@ -133,23 +138,31 @@ export default function Contact() {
               className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-xl shadow-navy/5 md:p-8"
             >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <input
+                  type="text"
+                  name="website"
+                  autoComplete="off"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div>
                   <label htmlFor="c-name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Full Name
                   </label>
-                  <input id="c-name" name="name" type="text" required placeholder="Your name" className={FIELD_STYLES} />
+                  <input id="c-name" name="name" type="text" required maxLength={100} placeholder="Your name" className={FIELD_STYLES} />
                 </div>
                 <div>
                   <label htmlFor="c-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Email Address
                   </label>
-                  <input id="c-email" name="email" type="email" required placeholder="you@example.com" className={FIELD_STYLES} />
+                  <input id="c-email" name="email" type="email" required maxLength={254} placeholder="you@example.com" className={FIELD_STYLES} />
                 </div>
                 <div>
                   <label htmlFor="c-phone" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Phone (optional)
                   </label>
-                  <input id="c-phone" name="phone" type="tel" placeholder="+91 XXXXX XXXXX" className={FIELD_STYLES} />
+                  <input id="c-phone" name="phone" type="tel" maxLength={20} placeholder="+91 XXXXX XXXXX" className={FIELD_STYLES} />
                 </div>
                 <div>
                   <label htmlFor="c-subject" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -174,6 +187,7 @@ export default function Contact() {
                     id="c-message"
                     name="message"
                     required
+                    maxLength={2000}
                     rows="5"
                     placeholder="Tell us about your goals or hiring needs..."
                     className={FIELD_STYLES}

@@ -105,6 +105,13 @@ create policy "resumes_storage_select"
   to authenticated
   using (bucket_id = 'resumes' and public.is_admin());
 
+-- Only NexRise admins can delete resume files
+drop policy if exists "resumes_storage_delete" on storage.objects;
+create policy "resumes_storage_delete"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'resumes' and public.is_admin());
+
 -- ------------------------------------------------------------
 -- 5. REALTIME (live admin dashboard updates)
 -- ------------------------------------------------------------

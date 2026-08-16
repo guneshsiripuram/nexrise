@@ -82,6 +82,7 @@ export default function CareerTwinDemo() {
   const analyze = (e) => {
     e.preventDefault()
     if (phase === 'scanning') return
+    if (e.target.elements.company?.value) return
     setPhase('scanning')
     setSaveState('idle')
     setSaveError('')
@@ -170,6 +171,14 @@ export default function CareerTwinDemo() {
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-4">
+                <input
+                  type="text"
+                  name="company"
+                  autoComplete="off"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div>
                   <label htmlFor="twin-name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Name
@@ -178,6 +187,7 @@ export default function CareerTwinDemo() {
                     id="twin-name"
                     type="text"
                     required
+                    maxLength={100}
                     value={form.name}
                     onChange={set('name')}
                     placeholder="Your full name"
@@ -213,6 +223,7 @@ export default function CareerTwinDemo() {
                     id="twin-skills"
                     type="text"
                     required
+                    maxLength={1000}
                     value={form.skills}
                     onChange={set('skills')}
                     placeholder="e.g. React, SQL, Communication"

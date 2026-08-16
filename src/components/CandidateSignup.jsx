@@ -47,6 +47,11 @@ export default function CandidateSignup() {
   const onSubmit = async (e) => {
     e.preventDefault()
     if (status === 'saving') return
+    if (e.target.elements.company?.value) {
+      setStatus('saved')
+      setForm(INITIAL)
+      return
+    }
     setStatus('saving')
     setError('')
     const result = await insertRow('candidates', {
@@ -118,6 +123,14 @@ export default function CandidateSignup() {
               className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-xl shadow-navy/5 md:p-8"
             >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <input
+                  type="text"
+                  name="company"
+                  autoComplete="off"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="sm:col-span-2">
                   <label htmlFor="reg-name" className={LABEL_STYLES}>
                     Full Name
@@ -126,6 +139,7 @@ export default function CandidateSignup() {
                     id="reg-name"
                     type="text"
                     required
+                    maxLength={100}
                     value={form.full_name}
                     onChange={set('full_name')}
                     placeholder="Your full name"
@@ -140,6 +154,7 @@ export default function CandidateSignup() {
                     id="reg-email"
                     type="email"
                     required
+                    maxLength={254}
                     value={form.email}
                     onChange={set('email')}
                     placeholder="you@example.com"
@@ -153,6 +168,7 @@ export default function CandidateSignup() {
                   <input
                     id="reg-phone"
                     type="tel"
+                    maxLength={20}
                     value={form.phone}
                     onChange={set('phone')}
                     placeholder="+91 XXXXX XXXXX"
@@ -204,6 +220,7 @@ export default function CandidateSignup() {
                     id="reg-skills"
                     type="text"
                     required
+                    maxLength={1000}
                     value={form.skills}
                     onChange={set('skills')}
                     placeholder="e.g. React, SQL, Communication, Leadership"
